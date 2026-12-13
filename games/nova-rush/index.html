@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nova Rush — Rail Runner</title>
+  <link rel="icon" href="../../favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="letterbox" class="hidden"><div></div><div></div></div>
+  <div id="flash"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="pill score"><span class="lbl">SCORE</span><span id="hScore">0</span></div>
+      <div class="pill"><span class="lbl">TIME</span><span id="hTime">0:00.0</span></div>
+      <div class="pill"><span class="lbl">MULTI</span><span id="hMulti">x1</span></div>
+      <div class="pill combo" id="hComboWrap"><span class="lbl">COMBO</span><span id="hCombo">0</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="pill coin"><i class="ico-coin"></i><span id="hCoins">0</span></div>
+      <div class="pill key"><i class="ico-key"></i><span id="hKeys">0</span></div>
+      <div class="pill board"><span class="lbl">BOARDS</span><span id="hBoards">0</span></div>
+      <button class="hud-btn" id="pauseBtn" title="Pause (P)">II</button>
+      <button class="hud-btn mod hidden" id="modBtn" title="Mod menu (M)">MODS</button>
+    </div>
+    <div id="powerups"></div>
+    <div id="mission" class="mission"></div>
+    <div id="toast"></div>
+    <div id="modBadge" class="hidden">MODDED RUN</div>
+    <div id="dashMeter"><div></div></div>
+  </div>
+
+  <!-- Title -->
+  <section id="title" class="screen">
+    <a class="back" href="../../index.html">&larr; Games</a>
+    <div class="logo" id="logo"><span>NOVA</span><span>RUSH</span></div>
+    <p class="tag">Dodge the rail yard. Grab the coins. Don't look back.</p>
+    <div class="menu">
+      <button class="btn primary" id="playBtn">RUN</button>
+      <button class="btn" id="shopBtn">LOCKER</button>
+      <button class="btn" id="lbBtn">LEADERBOARDS</button>
+      <button class="btn" id="setBtn">SETTINGS</button>
+    </div>
+    <div class="bank"><span><i class="ico-coin"></i><b id="tCoins">0</b></span><span><i class="ico-key"></i><b id="tKeys">0</b></span><span>BEST <b id="tBest">0</b></span></div>
+    <div class="help">
+      <b>Keys:</b> ←/→ or A/D lane · ↑/W/Space jump · ↓/S slide · H hoverboard · Shift/E dash · P pause
+      <br /><b>Touch:</b> swipe left/right/up/down · double-tap hoverboard
+    </div>
+    <div class="secret" id="secretHint">Rumor says the rail yard listens if you type the right word…</div>
+  </section>
+
+  <!-- Locker -->
+  <section id="shop" class="screen hidden">
+    <div class="panel wide">
+      <header><h2>LOCKER</h2><span class="bankmini"><i class="ico-coin"></i><b id="sCoins">0</b> <i class="ico-key"></i><b id="sKeys">0</b></span><button class="x" data-close>&times;</button></header>
+      <nav class="tabs" id="shopTabs">
+        <button data-tab="chars" class="on">Runners</button>
+        <button data-tab="outfits">Outfits</button>
+        <button data-tab="boards">Boards</button>
+        <button data-tab="skins">Skins</button>
+        <button data-tab="trails">Trails</button>
+        <button data-tab="anims">Moves</button>
+      </nav>
+      <div class="grid" id="shopGrid"></div>
+    </div>
+  </section>
+
+  <!-- Leaderboards -->
+  <section id="lb" class="screen hidden">
+    <div class="panel">
+      <header><h2>LEADERBOARDS</h2><button class="x" data-close>&times;</button></header>
+      <nav class="tabs" id="lbTabs">
+        <button data-board="clean" class="on">Clean runs</button>
+        <button data-board="modded">Modded runs</button>
+      </nav>
+      <nav class="tabs small" id="lbSort">
+        <button data-sort="score" class="on">Top score</button>
+        <button data-sort="time">Longest run</button>
+      </nav>
+      <ol id="lbList" class="lblist"><li class="muted">Loading…</li></ol>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="screen hidden">
+    <div class="panel">
+      <header><h2>SETTINGS</h2><button class="x" data-close>&times;</button></header>
+      <div class="rows" id="settingsRows"></div>
+      <div class="code">
+        <label for="codeInput">Secret code</label>
+        <div class="row"><input id="codeInput" maxlength="24" autocomplete="off" placeholder="enter code…" /><button class="btn small" id="codeBtn">Unlock</button></div>
+        <p class="muted" id="codeMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="screen hidden dim">
+    <div class="panel small">
+      <h2>PAUSED</h2>
+      <div class="menu">
+        <button class="btn primary" id="resumeBtn">RESUME</button>
+        <button class="btn" id="pauseModBtn">MOD MENU</button>
+        <button class="btn" id="quitBtn">QUIT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game over -->
+  <section id="over" class="screen hidden dim">
+    <div class="panel small">
+      <h2 id="overTitle">BUSTED!</h2>
+      <div class="stats">
+        <div><span>Score</span><b id="oScore">0</b></div>
+        <div><span>Time</span><b id="oTime">0:00</b></div>
+        <div><span>Coins</span><b id="oCoins">0</b></div>
+        <div><span>Distance</span><b id="oDist">0m</b></div>
+      </div>
+      <p class="muted" id="oBoard"></p>
+      <form id="submitForm" class="row">
+        <input id="nameInput" maxlength="16" placeholder="Your name" required />
+        <button class="btn small primary" type="submit">Submit</button>
+      </form>
+      <p class="muted" id="submitMsg"></p>
+      <div class="menu row">
+        <button class="btn primary" id="againBtn">RUN AGAIN</button>
+        <button class="btn" id="menuBtn">MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mod menu -->
+  <aside id="mods" class="hidden">
+    <header>
+      <h2>⚡ OVERDRIVE <small>mod menu</small></h2>
+      <button class="x" id="modsClose">&times;</button>
+    </header>
+    <input id="modSearch" placeholder="Search mods…" />
+    <nav class="tabs" id="modTabs"></nav>
+    <div id="modBody"></div>
+    <footer>M toggles this menu · runs with mods go to the Modded board</footer>
+  </aside>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
